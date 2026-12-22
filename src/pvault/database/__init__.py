@@ -1,0 +1,1 @@
+"""Local encrypted storage (SQLite)."""

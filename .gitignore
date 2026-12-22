@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local configuration — never commit these
+.env
+*.vaultbackup
+credentials.json
+client_secret*.json
+service-account*.json
+firebase/.env*
+# Encrypted vault files and temporary files
+*.vault.json
+*.tmp
+
+# Local test data
+*.db
+*.db-wal
+*.db-shm
+*.db.bak*
+
+# Flet build output
+.flet/
+build/
+dist/
+*.spec
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
