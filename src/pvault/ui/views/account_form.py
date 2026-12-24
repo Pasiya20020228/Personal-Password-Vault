@@ -156,11 +156,8 @@ class AccountFormView(BaseView):
         self.error.value = "Please fix the highlighted fields." if errors else ""
         self.error.visible = bool(errors)
 
-    def _save(self, e=None) -> None:
-        self.app.touch()
-        if self.missing:
-            return
-        draft = AccountDraft(
+    def _draft_from_form(self) -> AccountDraft:
+        return AccountDraft(
             title=self.title_f.value or "",
             username=self.username_f.value or "",
             password=self.password_f.value or "",
@@ -169,6 +166,56 @@ class AccountFormView(BaseView):
             category=self.category_dd.value or DEFAULT_CATEGORY,
             favorite=bool(self.fav_switch.value),
         )
+
+    def _duplicate_reasons(self, draft: AccountDraft) -> list[str]:
+        """Return safe, non-secret reasons this new account may be a duplicate."""
+        title = " ".join(draft.title.split()).casefold()
+        username = draft.username.strip().casefold()
+        for existing in self.app.service.list_accounts():
+            reasons: list[str] = []
+            if title and " ".join(existing.title.split()).casefold() == title:
+                reasons.append("an account with the same title")
+            if (
+                username
+                and draft.password
+                and existing.username.strip().casefold() == username
+                and existing.password == draft.password
+            ):
+                reasons.append("the same username and password")
+            if reasons:
+                return reasons
+        return []
+
+    def _save(self, e=None) -> None:
+        self.app.touch()
+        if self.missing:
+            return
+        draft = self._draft_from_form()
+
+        # Editing an existing record is allowed to retain its own title and
+        # credentials. Duplicate checks apply to new records only.
+        if not self.editing:
+            try:
+                reasons = self._duplicate_reasons(draft)
+            except VaultLockedError:
+                self.app.page.run_task(self.app.on_locked_error)
+                return
+            if reasons:
+                reason_text = " and ".join(reasons)
+                self.app.confirm(
+                    title="Possible duplicate account",
+                    message=(
+                        f"A saved account has {reason_text}. Save this account anyway? "
+                        "Your username and password are not shown in this warning."
+                    ),
+                    confirm_label="Save anyway",
+                    on_confirm=lambda: self._save_draft(draft),
+                )
+                return
+
+        self._save_draft(draft)
+
+    def _save_draft(self, draft: AccountDraft) -> None:
         service = self.app.service
         try:
             if self.editing and self.account_id:

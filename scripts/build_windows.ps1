@@ -11,8 +11,8 @@ if (-not (Test-Path $flet)) {
 & $flet pack "src\main.py" `
     --name "Personal Vault" `
     --product-name "Personal Vault" `
-    --product-version "0.3.0" `
-    --file-version "0.3.0.0" `
+    --product-version "0.3.1" `
+    --file-version "0.3.1.0" `
     --file-description "Personal Vault encrypted password manager" `
     --company-name "Personal Vault" `
     --copyright "Copyright (C) 2026 Personal Vault" `

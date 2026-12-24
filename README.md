@@ -1,7 +1,7 @@
 # Personal Vault
 
 A local-first, cross-platform password manager for Windows and Android. Version
-0.3.0 replaces Google Sheets sync with an encrypted JSON vault file that can
+0.3.1 replaces Google Sheets sync with an encrypted JSON vault file that can
 live in a synced folder or on HTTPS WebDAV.
 
 ## Security model
@@ -23,6 +23,10 @@ live in a synced folder or on HTTPS WebDAV.
    provider using an app password.
 
 See [docs/SYNC_SETUP.md](docs/SYNC_SETUP.md) for setup and current limits. Settings also lets you view the local data folder or migrate the encrypted SQLite database to another folder. The Backup & Restore screen can save an encrypted JSON backup and preview/restore it on a fresh device.
+
+## Download the Windows EXE
+
+The latest packaged Windows build is attached to the [GitHub Releases](https://github.com/Pasiya20020228/Personal-Password-Vault/releases) page as `Personal Vault.exe`. This repository is private, so GitHub access is required to download it.
 
 ## Build the Windows EXE
 

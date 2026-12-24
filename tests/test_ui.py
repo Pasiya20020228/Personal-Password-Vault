@@ -459,6 +459,57 @@ async def test_edit_account_and_favourite_toggle(db, master_password):
     app.close()
 
 
+async def test_new_account_warns_on_duplicate_username_password_pair(db, master_password):
+    app, page = start_unlocked(db, master_password)
+    app.service.create_account(
+        _draft(title="Mail service", username="alice@example.com", password="same-secret")
+    )
+    app.navigate("account_form")
+    form = app.view
+    form.title_f.value = "Another service"
+    form.username_f.value = " ALICE@example.com "
+    form.password_f.value = "same-secret"
+
+    await click(find_key(app.root.content, "form_save"))
+    dialog = page.dialogs[-1]
+    assert isinstance(dialog, ft.AlertDialog)
+    warning = all_text(dialog)
+    assert "same username and password" in warning
+    assert "same-secret" not in warning
+    assert len(app.service.list_accounts()) == 1
+
+    await click(find_key(dialog, "confirm_cancel"))
+    assert len(app.service.list_accounts()) == 1
+    assert isinstance(app.view, AccountFormView)
+
+    # Reusing only the username is not considered the same credential pair.
+    form.password_f.value = "a-different-secret"
+    await click(find_key(app.root.content, "form_save"))
+    assert isinstance(app.view, AccountDetailView)
+    assert len(app.service.list_accounts()) == 2
+    app.close()
+
+
+async def test_new_account_warns_on_duplicate_title_case_insensitively(db, master_password):
+    app, page = start_unlocked(db, master_password)
+    app.service.create_account(_draft(title="  Work VPN  ", username="first-user"))
+    app.navigate("account_form")
+    form = app.view
+    form.title_f.value = "work vpn"
+    form.username_f.value = "second-user"
+    form.password_f.value = "different-secret"
+
+    await click(find_key(app.root.content, "form_save"))
+    dialog = page.dialogs[-1]
+    assert "same title" in all_text(dialog)
+    assert len(app.service.list_accounts()) == 1
+
+    await click(find_key(dialog, "confirm_ok"))
+    assert len(app.service.list_accounts()) == 2
+    assert isinstance(app.view, AccountDetailView)
+    app.close()
+
+
 async def test_delete_account_requires_confirmation(db, master_password):
     app, page = start_unlocked(db, master_password)
     account = app.service.create_account(_draft(title="Disposable Login"))

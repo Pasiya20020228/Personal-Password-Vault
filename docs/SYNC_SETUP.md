@@ -1,6 +1,6 @@
 # Sync & Backup Setup
 
-Personal Vault 0.3.0 has no Google/OAuth dependency. It stores the vault in one encrypted JSON file:
+Personal Vault 0.3.1 has no Google/OAuth dependency. It stores the vault in one encrypted JSON file:
 
 `PersonalVault.vault.json`
 

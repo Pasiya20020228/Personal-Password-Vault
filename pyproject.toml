@@ -1,6 +1,6 @@
 [project]
 name = "personal-vault"
-version = "0.3.0"
+version = "0.3.1"
 description = "Personal Vault — a secure, local-first, cross-platform password manager"
 readme = "README.md"
 requires-python = ">=3.12"

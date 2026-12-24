@@ -1,6 +1,6 @@
 # Security
 
-Personal Vault 0.3.0 uses client-side cryptography and an encrypted JSON vault
+Personal Vault 0.3.1 uses client-side cryptography and an encrypted JSON vault
 file. No Google/OAuth dependency remains.
 
 ## Cryptography
